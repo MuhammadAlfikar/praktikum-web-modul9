@@ -1,24 +1,30 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
+    <meta charset="UTF-8">
     <title>Daftar Buku</title>
 </head>
 <body>
 
     <h1>Daftar Buku</h1>
 
-    <p>Masuk sebagai {{ auth()->user()->name }}</p>
+    <p>
+        Masuk sebagai {{ auth()->user()->name }}
+        ({{ auth()->user()->role }})
+    </p>
 
     <form method="POST" action="{{ route('logout') }}">
         @csrf
         <button type="submit">Keluar</button>
     </form>
-    
+
     @if(session('success'))
         <p>{{ session('success') }}</p>
     @endif
 
-    <a href="{{ route('buku.create') }}">Tambah Buku</a>
+    @can('kelola-buku')
+        <a href="{{ route('buku.create') }}">Tambah Buku</a>
+    @endcan
 
     <br><br>
 
@@ -29,7 +35,10 @@
                 <th>Kode</th>
                 <th>Judul</th>
                 <th>Kategori</th>
-                <th>Aksi</th>
+
+                @can('kelola-buku')
+                    <th>Aksi</th>
+                @endcan
             </tr>
         </thead>
 
@@ -40,17 +49,22 @@
                     <td>{{ $buku->kode }}</td>
                     <td>{{ $buku->judul }}</td>
                     <td>{{ $buku->kategori->nama }}</td>
-                    <td>
-                        <a href="{{ route('buku.edit', $buku->id) }}">Edit</a>
 
-                        <form action="{{ route('buku.destroy', $buku->id) }}"
-                              method="POST">
-                            @csrf
-                            @method('DELETE')
+                    @can('kelola-buku')
+                        <td>
+                            <a href="{{ route('buku.edit', $buku->id) }}">
+                                Edit
+                            </a>
 
-                            <button type="submit">Hapus</button>
-                        </form>
-                    </td>
+                            <form action="{{ route('buku.destroy', $buku->id) }}"
+                                  method="POST">
+                                @csrf
+                                @method('DELETE')
+
+                                <button type="submit">Hapus</button>
+                            </form>
+                        </td>
+                    @endcan
                 </tr>
             @endforeach
         </tbody>
